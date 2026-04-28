@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<title>gRPC vs REST — GetPersona Benchmark Report</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.2/dist/chart.umd.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Inter',system-ui,sans-serif;background:#0b0f1a;color:#e2e8f0;padding:2rem;line-height:1.5}
+  h1{font-size:2rem;font-weight:800;color:#a78bfa;margin-bottom:.2rem}
+  .subtitle{color:#475569;font-size:.9rem;margin-bottom:2.5rem}
+  .section-title{font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.12em;color:#475569;margin-bottom:1.2rem}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1.2rem;margin-bottom:2rem}
+  .card{background:linear-gradient(135deg,#1e2130 0%,#181c2e 100%);border:1px solid #2d3148;border-radius:14px;padding:1.4rem}
+  .card-label{font-size:.72rem;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:#64748b;margin-bottom:.5rem}
+  .card-value{font-size:2rem;font-weight:800;line-height:1.1;margin-bottom:.3rem}
+  .card-sub{font-size:.78rem;color:#64748b;margin-top:.2rem}
+  .badge{display:inline-block;padding:.18rem .65rem;border-radius:9999px;font-size:.72rem;font-weight:700}
+  .badge-grpc{background:#1e1b4b;color:#a5b4fc;border:1px solid #3730a3}
+  .badge-rest{background:#052e16;color:#86efac;border:1px solid #166534}
+  .badge-note{background:#1c1917;color:#a8a29e;border:1px solid #44403c;font-size:.65rem;padding:.12rem .5rem;vertical-align:middle;margin-left:.4rem}
+  .panel{background:#141824;border:1px solid #1e2236;border-radius:14px;padding:1.5rem;margin-bottom:1.5rem}
+  .panel-title{font-size:.85rem;font-weight:700;color:#94a3b8;margin-bottom:1.2rem;display:flex;align-items:center;gap:.5rem}
+  .panel-title span{font-size:.7rem;font-weight:400;color:#334155}
+  table{width:100%;border-collapse:collapse;font-size:.82rem}
+  th{text-align:left;color:#475569;padding:.55rem .8rem;border-bottom:1px solid #1e2236;font-weight:600;font-size:.73rem;text-transform:uppercase;letter-spacing:.05em;white-space:nowrap}
+  td{padding:.55rem .8rem;border-bottom:1px solid #141824;white-space:nowrap}
+  tr:hover td{background:#1a1f30}
+  .win{color:#34d399;font-weight:700}
+  canvas{max-height:280px}
+  .charts{display:grid;grid-template-columns:1fr 1fr;gap:1.2rem;margin-bottom:1.5rem}
+  .chart-single{margin-bottom:1.5rem}
+  .note-box{background:#111827;border:1px solid #1f2937;border-left:3px solid #7c3aed;border-radius:8px;padding:1rem 1.2rem;margin-bottom:1.5rem;font-size:.82rem;color:#94a3b8;line-height:1.6}
+  .note-box strong{color:#c4b5fd}
+  footer{color:#334155;font-size:.75rem;margin-top:2rem;border-top:1px solid #1e2236;padding-top:1rem}
+  @media(max-width:700px){.charts{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<h1>⚡ gRPC vs REST — GetPersona</h1>
+<p class="subtitle">UAT benchmark · cust_5b90942f · powered by k6 · 2026-04-28T17:33:40.352Z</p>
+
+<!-- KPI cards -->
+<div class="section-title">Peak load summary (200 concurrent users)</div>
+<div class="grid">
+  <div class="card">
+    <div class="card-label">gRPC — Typical response time</div>
+    <div class="card-value" style="color:#a5b4fc">403.93 ms</div>
+    <div class="card-sub">Worst case (1-in-100): 0 ms</div>
+  </div>
+  <div class="card">
+    <div class="card-label">REST — Typical response time</div>
+    <div class="card-value" style="color:#86efac">710.6 ms</div>
+    <div class="card-sub">Worst case (1-in-100): 0 ms</div>
+  </div>
+  <div class="card">
+    <div class="card-label">Requests per second at peak</div>
+    <div class="card-value" style="color:#f59e0b">135.49 req/s<span style="font-size:1rem;color:#64748b"> gRPC</span></div>
+    <div class="card-sub">REST: 248.53 req/s &nbsp;·&nbsp; Higher is better</div>
+  </div>
+  <div class="card">
+    <div class="card-label">Failure rate at peak</div>
+    <div class="card-value" style="color:#f87171">0%<span style="font-size:1rem;color:#64748b"> gRPC</span></div>
+    <div class="card-sub">REST: 0.01% &nbsp;·&nbsp; Lower is better</div>
+  </div>
+</div>
+
+<!-- Note box -->
+<div class="note-box">
+  <strong>⚠ Network path note:</strong>
+  gRPC hits the <strong>internal AWS ELB</strong> directly over plaintext — shorter network path, no TLS overhead.
+  REST hits <strong>uat-api.spyne.xyz</strong> over public HTTPS, which adds TLS + potential CDN/proxy hops.
+  A latency gap favouring gRPC partly reflects this network difference, not purely protocol efficiency.
+  gRPC response payloads are also ~2.4× larger (Protobuf binary vs JSON).
+</div>
+
+<!-- Warmup table -->
+<div class="panel">
+  <div class="panel-title">Single-user baseline — no load (1 VU × 30s) <span>✅ = winner for that column</span></div>
+  <table>
+    <thead><tr>
+      <th>Transport</th>
+      <th title="Fastest single request">Fastest</th>
+      <th title="Mean across all requests">Average</th>
+      <th title="Half of requests completed faster">Typical (median)</th>
+      <th title="1 in 20 requests took longer than this">Slow (1-in-20)</th>
+      <th title="1 in 100 requests took longer than this">Worst Case (1-in-100)</th>
+      <th title="Slowest single request">Slowest</th>
+      <th>Total Reqs</th>
+      <th>Failure %</th>
+    </tr></thead>
+    <tbody>
+  <tr>
+    <td><span class="badge badge-grpc">gRPC</span></td>
+    <td class="win">264.42 ms</td>
+    <td class="win">342.11 ms</td>
+    <td class="win">287.74 ms</td>
+    <td class="">574.87 ms</td>
+    <td class="">0 ms</td>
+    <td class="win">688.65 ms</td>
+    <td>11</td>
+    <td>0%</td>
+  </tr>
+  <tr>
+    <td><span class="badge badge-rest">REST</span></td>
+    <td class="">350.42 ms</td>
+    <td class="">392.7 ms</td>
+    <td class="">376.7 ms</td>
+    <td class="win">447.34 ms</td>
+    <td class="">0 ms</td>
+    <td class="">974.31 ms</td>
+    <td>75</td>
+    <td>0%</td>
+  </tr></tbody>
+  </table>
+</div>
+
+<!-- Stress table -->
+<div class="panel">
+  <div class="panel-title">Stress test — latency under concurrent load <span>Concurrent users simulate real traffic spikes · each stage runs for 60s</span></div>
+  <table>
+    <thead><tr>
+      <th>Concurrent Users</th>
+      <th>Transport</th>
+      <th title="Half of requests completed faster">Typical (median)</th>
+      <th title="1 in 20 requests under load took longer">Slow (1-in-20)</th>
+      <th title="1 in 100 requests under load took longer">Worst Case (1-in-100)</th>
+      <th title="Completed requests per second">Throughput</th>
+      <th title="% of requests that failed or got errors">Failure Rate</th>
+    </tr></thead>
+    <tbody>
+    <tr>
+      <td rowspan="2">10 users</td>
+      <td><span class="badge badge-grpc">gRPC</span></td>
+      <td class="win">314.14 ms</td>
+      <td class="win">460.09 ms</td>
+      <td class="">0 ms</td>
+      <td class="">10.41 req/s</td>
+      <td class="win">0%</td>
+    </tr>
+    <tr>
+      <td><span class="badge badge-rest">REST</span></td>
+      <td class="">433.31 ms</td>
+      <td class="">797.54 ms</td>
+      <td class="">0 ms</td>
+      <td class="win">19.17 req/s</td>
+      <td class="">0.09%</td>
+    </tr>
+    <tr>
+      <td rowspan="2">50 users</td>
+      <td><span class="badge badge-grpc">gRPC</span></td>
+      <td class="win">309.83 ms</td>
+      <td class="win">414.8 ms</td>
+      <td class="">0 ms</td>
+      <td class="">55.33 req/s</td>
+      <td class="">0%</td>
+    </tr>
+    <tr>
+      <td><span class="badge badge-rest">REST</span></td>
+      <td class="">549.89 ms</td>
+      <td class="">1039.88 ms</td>
+      <td class="">0 ms</td>
+      <td class="win">80.53 req/s</td>
+      <td class="">0%</td>
+    </tr>
+    <tr>
+      <td rowspan="2">100 users</td>
+      <td><span class="badge badge-grpc">gRPC</span></td>
+      <td class="win">331.47 ms</td>
+      <td class="win">452.49 ms</td>
+      <td class="">0 ms</td>
+      <td class="">108.58 req/s</td>
+      <td class="">0%</td>
+    </tr>
+    <tr>
+      <td><span class="badge badge-rest">REST</span></td>
+      <td class="">623.73 ms</td>
+      <td class="">1111.56 ms</td>
+      <td class="">0 ms</td>
+      <td class="win">149.57 req/s</td>
+      <td class="">0%</td>
+    </tr>
+    <tr>
+      <td rowspan="2">200 users</td>
+      <td><span class="badge badge-grpc">gRPC</span></td>
+      <td class="win">403.93 ms</td>
+      <td class="win">785.16 ms</td>
+      <td class="">0 ms</td>
+      <td class="">135.49 req/s</td>
+      <td class="win">0%</td>
+    </tr>
+    <tr>
+      <td><span class="badge badge-rest">REST</span></td>
+      <td class="">710.6 ms</td>
+      <td class="">1419.04 ms</td>
+      <td class="">0 ms</td>
+      <td class="win">248.53 req/s</td>
+      <td class="">0.01%</td>
+    </tr></tbody>
+  </table>
+</div>
+
+<!-- Charts -->
+<div class="charts">
+  <div class="panel">
+    <div class="panel-title">"Slow" latency (1-in-20) under load <span>Lower is better · ms</span></div>
+    <canvas id="latChart"></canvas>
+  </div>
+  <div class="panel">
+    <div class="panel-title">Requests per second <span>Higher is better</span></div>
+    <canvas id="rpsChart"></canvas>
+  </div>
+</div>
+<div class="panel chart-single">
+  <div class="panel-title">Failure rate under load <span>Lower is better · 0% = no failures</span></div>
+  <canvas id="errChart"></canvas>
+</div>
+
+<footer>
+  Generated by benchmark/generate-report.js &nbsp;·&nbsp; Powered by k6 (Grafana) &nbsp;·&nbsp;
+  Raw results in benchmark/results/*.json
+</footer>
+
+<script>
+const LABELS = ["10 users","50 users","100 users","200 users"];
+const OPTS = (title, unit) => ({
+  responsive: true,
+  plugins: {
+    legend: { labels: { color: '#94a3b8', font: { family: 'Inter' } } },
+    title:  { display: true, text: title, color: '#64748b', font: { size: 11 } },
+  },
+  scales: {
+    x: { ticks: { color: '#475569' }, grid: { color: '#1a1f30' } },
+    y: { ticks: { color: '#475569' }, grid: { color: '#1a1f30' },
+         title: { display: true, text: unit, color: '#475569' } },
+  },
+});
+
+new Chart(document.getElementById('latChart'), {
+  type: 'line',
+  data: {
+    labels: LABELS,
+    datasets: [
+      { label: 'gRPC — slow (1-in-20)', data: [460.09,414.8,452.49,785.16],
+        borderColor: '#818cf8', backgroundColor: '#818cf815', tension: .3, pointRadius: 5, pointHoverRadius: 7 },
+      { label: 'REST — slow (1-in-20)', data: [797.54,1039.88,1111.56,1419.04],
+        borderColor: '#34d399', backgroundColor: '#34d39915', tension: .3, pointRadius: 5, pointHoverRadius: 7 },
+    ],
+  },
+  options: OPTS('Slow latency (p95) vs concurrent users', 'ms'),
+});
+
+new Chart(document.getElementById('rpsChart'), {
+  type: 'bar',
+  data: {
+    labels: LABELS,
+    datasets: [
+      { label: 'gRPC', data: [10.41,55.33,108.58,135.49], backgroundColor: '#6366f1', borderRadius: 4 },
+      { label: 'REST', data: [19.17,80.53,149.57,248.53], backgroundColor: '#10b981', borderRadius: 4 },
+    ],
+  },
+  options: OPTS('Throughput (req/s) vs concurrent users', 'req/s'),
+});
+
+new Chart(document.getElementById('errChart'), {
+  type: 'bar',
+  data: {
+    labels: LABELS,
+    datasets: [
+      { label: 'gRPC failure %', data: [0,0,0,0], backgroundColor: '#7c3aed', borderRadius: 4 },
+      { label: 'REST failure %', data: [0.09,0,0,0.01], backgroundColor: '#059669', borderRadius: 4 },
+    ],
+  },
+  options: OPTS('Failure rate (%) vs concurrent users', '%'),
+});
+</script>
+</body>
+</html>
