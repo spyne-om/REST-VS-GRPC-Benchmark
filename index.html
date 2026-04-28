@@ -41,30 +41,30 @@
 <body>
 
 <h1>⚡ gRPC vs REST — GetPersona</h1>
-<p class="subtitle">UAT benchmark · cust_5b90942f · powered by k6 · 2026-04-28T17:33:40.352Z</p>
+<p class="subtitle">UAT benchmark · cust_5b90942f · powered by k6 · 2026-04-28T18:56:24.862Z</p>
 
 <!-- KPI cards -->
 <div class="section-title">Peak load summary (200 concurrent users)</div>
 <div class="grid">
   <div class="card">
     <div class="card-label">gRPC — Typical response time</div>
-    <div class="card-value" style="color:#a5b4fc">403.93 ms</div>
-    <div class="card-sub">Worst case (1-in-100): 0 ms</div>
+    <div class="card-value" style="color:#a5b4fc">340.09 ms</div>
+    <div class="card-sub">Worst case (1-in-100): 744.15 ms</div>
   </div>
   <div class="card">
     <div class="card-label">REST — Typical response time</div>
-    <div class="card-value" style="color:#86efac">710.6 ms</div>
-    <div class="card-sub">Worst case (1-in-100): 0 ms</div>
+    <div class="card-value" style="color:#86efac">606.54 ms</div>
+    <div class="card-sub">Worst case (1-in-100): 1120.88 ms</div>
   </div>
   <div class="card">
     <div class="card-label">Requests per second at peak</div>
-    <div class="card-value" style="color:#f59e0b">135.49 req/s<span style="font-size:1rem;color:#64748b"> gRPC</span></div>
-    <div class="card-sub">REST: 248.53 req/s &nbsp;·&nbsp; Higher is better</div>
+    <div class="card-value" style="color:#f59e0b">152.35 req/s<span style="font-size:1rem;color:#64748b"> gRPC</span></div>
+    <div class="card-sub">REST: 270.77 req/s &nbsp;·&nbsp; Higher is better</div>
   </div>
   <div class="card">
     <div class="card-label">Failure rate at peak</div>
     <div class="card-value" style="color:#f87171">0%<span style="font-size:1rem;color:#64748b"> gRPC</span></div>
-    <div class="card-sub">REST: 0.01% &nbsp;·&nbsp; Lower is better</div>
+    <div class="card-sub">REST: 1.9% &nbsp;·&nbsp; Lower is better</div>
   </div>
 </div>
 
@@ -95,24 +95,24 @@
     <tbody>
   <tr>
     <td><span class="badge badge-grpc">gRPC</span></td>
-    <td class="win">264.42 ms</td>
-    <td class="win">342.11 ms</td>
-    <td class="win">287.74 ms</td>
-    <td class="">574.87 ms</td>
-    <td class="">0 ms</td>
-    <td class="win">688.65 ms</td>
-    <td>11</td>
+    <td class="">275.88 ms</td>
+    <td class="">294.01 ms</td>
+    <td class="">287.15 ms</td>
+    <td class="">344.4 ms</td>
+    <td class="win">383.95 ms</td>
+    <td class="win">398.35 ms</td>
+    <td>35</td>
     <td>0%</td>
   </tr>
   <tr>
     <td><span class="badge badge-rest">REST</span></td>
-    <td class="">350.42 ms</td>
-    <td class="">392.7 ms</td>
-    <td class="">376.7 ms</td>
-    <td class="win">447.34 ms</td>
-    <td class="">0 ms</td>
-    <td class="">974.31 ms</td>
-    <td>75</td>
+    <td class="win">223.38 ms</td>
+    <td class="win">240.57 ms</td>
+    <td class="win">227.91 ms</td>
+    <td class="win">302.75 ms</td>
+    <td class="">395.71 ms</td>
+    <td class="">667.42 ms</td>
+    <td>123</td>
     <td>0%</td>
   </tr></tbody>
   </table>
@@ -135,70 +135,70 @@
     <tr>
       <td rowspan="2">10 users</td>
       <td><span class="badge badge-grpc">gRPC</span></td>
-      <td class="win">314.14 ms</td>
-      <td class="win">460.09 ms</td>
-      <td class="">0 ms</td>
-      <td class="">10.41 req/s</td>
-      <td class="win">0%</td>
+      <td class="">298.88 ms</td>
+      <td class="">337.4 ms</td>
+      <td class="">351.26 ms</td>
+      <td class="">11.04 req/s</td>
+      <td class="">0%</td>
     </tr>
     <tr>
       <td><span class="badge badge-rest">REST</span></td>
-      <td class="">433.31 ms</td>
-      <td class="">797.54 ms</td>
-      <td class="">0 ms</td>
-      <td class="win">19.17 req/s</td>
-      <td class="">0.09%</td>
+      <td class="win">245.05 ms</td>
+      <td class="win">259.25 ms</td>
+      <td class="win">273.1 ms</td>
+      <td class="win">38.94 req/s</td>
+      <td class="">0%</td>
     </tr>
     <tr>
       <td rowspan="2">50 users</td>
       <td><span class="badge badge-grpc">gRPC</span></td>
-      <td class="win">309.83 ms</td>
-      <td class="win">414.8 ms</td>
-      <td class="">0 ms</td>
-      <td class="">55.33 req/s</td>
-      <td class="">0%</td>
-    </tr>
-    <tr>
-      <td><span class="badge badge-rest">REST</span></td>
-      <td class="">549.89 ms</td>
-      <td class="">1039.88 ms</td>
-      <td class="">0 ms</td>
-      <td class="win">80.53 req/s</td>
-      <td class="">0%</td>
-    </tr>
-    <tr>
-      <td rowspan="2">100 users</td>
-      <td><span class="badge badge-grpc">gRPC</span></td>
-      <td class="win">331.47 ms</td>
-      <td class="win">452.49 ms</td>
-      <td class="">0 ms</td>
-      <td class="">108.58 req/s</td>
-      <td class="">0%</td>
-    </tr>
-    <tr>
-      <td><span class="badge badge-rest">REST</span></td>
-      <td class="">623.73 ms</td>
-      <td class="">1111.56 ms</td>
-      <td class="">0 ms</td>
-      <td class="win">149.57 req/s</td>
-      <td class="">0%</td>
-    </tr>
-    <tr>
-      <td rowspan="2">200 users</td>
-      <td><span class="badge badge-grpc">gRPC</span></td>
-      <td class="win">403.93 ms</td>
-      <td class="win">785.16 ms</td>
-      <td class="">0 ms</td>
-      <td class="">135.49 req/s</td>
+      <td class="">297.61 ms</td>
+      <td class="">361.56 ms</td>
+      <td class="">465.33 ms</td>
+      <td class="">55.99 req/s</td>
       <td class="win">0%</td>
     </tr>
     <tr>
       <td><span class="badge badge-rest">REST</span></td>
-      <td class="">710.6 ms</td>
-      <td class="">1419.04 ms</td>
-      <td class="">0 ms</td>
-      <td class="win">248.53 req/s</td>
-      <td class="">0.01%</td>
+      <td class="win">253.76 ms</td>
+      <td class="win">321.87 ms</td>
+      <td class="win">370.48 ms</td>
+      <td class="win">169.77 req/s</td>
+      <td class="">0.27%</td>
+    </tr>
+    <tr>
+      <td rowspan="2">100 users</td>
+      <td><span class="badge badge-grpc">gRPC</span></td>
+      <td class="win">301.49 ms</td>
+      <td class="win">395.48 ms</td>
+      <td class="win">558.07 ms</td>
+      <td class="">108.93 req/s</td>
+      <td class="win">0%</td>
+    </tr>
+    <tr>
+      <td><span class="badge badge-rest">REST</span></td>
+      <td class="">343.77 ms</td>
+      <td class="">471.81 ms</td>
+      <td class="">581.48 ms</td>
+      <td class="win">241.45 req/s</td>
+      <td class="">1.65%</td>
+    </tr>
+    <tr>
+      <td rowspan="2">200 users</td>
+      <td><span class="badge badge-grpc">gRPC</span></td>
+      <td class="win">340.09 ms</td>
+      <td class="win">541.22 ms</td>
+      <td class="win">744.15 ms</td>
+      <td class="">152.35 req/s</td>
+      <td class="win">0%</td>
+    </tr>
+    <tr>
+      <td><span class="badge badge-rest">REST</span></td>
+      <td class="">606.54 ms</td>
+      <td class="">798.86 ms</td>
+      <td class="">1120.88 ms</td>
+      <td class="win">270.77 req/s</td>
+      <td class="">1.9%</td>
     </tr></tbody>
   </table>
 </div>
@@ -244,9 +244,9 @@ new Chart(document.getElementById('latChart'), {
   data: {
     labels: LABELS,
     datasets: [
-      { label: 'gRPC — slow (1-in-20)', data: [460.09,414.8,452.49,785.16],
+      { label: 'gRPC — slow (1-in-20)', data: [337.4,361.56,395.48,541.22],
         borderColor: '#818cf8', backgroundColor: '#818cf815', tension: .3, pointRadius: 5, pointHoverRadius: 7 },
-      { label: 'REST — slow (1-in-20)', data: [797.54,1039.88,1111.56,1419.04],
+      { label: 'REST — slow (1-in-20)', data: [259.25,321.87,471.81,798.86],
         borderColor: '#34d399', backgroundColor: '#34d39915', tension: .3, pointRadius: 5, pointHoverRadius: 7 },
     ],
   },
@@ -258,8 +258,8 @@ new Chart(document.getElementById('rpsChart'), {
   data: {
     labels: LABELS,
     datasets: [
-      { label: 'gRPC', data: [10.41,55.33,108.58,135.49], backgroundColor: '#6366f1', borderRadius: 4 },
-      { label: 'REST', data: [19.17,80.53,149.57,248.53], backgroundColor: '#10b981', borderRadius: 4 },
+      { label: 'gRPC', data: [11.04,55.99,108.93,152.35], backgroundColor: '#6366f1', borderRadius: 4 },
+      { label: 'REST', data: [38.94,169.77,241.45,270.77], backgroundColor: '#10b981', borderRadius: 4 },
     ],
   },
   options: OPTS('Throughput (req/s) vs concurrent users', 'req/s'),
@@ -271,7 +271,7 @@ new Chart(document.getElementById('errChart'), {
     labels: LABELS,
     datasets: [
       { label: 'gRPC failure %', data: [0,0,0,0], backgroundColor: '#7c3aed', borderRadius: 4 },
-      { label: 'REST failure %', data: [0.09,0,0,0.01], backgroundColor: '#059669', borderRadius: 4 },
+      { label: 'REST failure %', data: [0,0.27,1.65,1.9], backgroundColor: '#059669', borderRadius: 4 },
     ],
   },
   options: OPTS('Failure rate (%) vs concurrent users', '%'),
